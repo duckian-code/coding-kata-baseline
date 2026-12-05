@@ -113,6 +113,14 @@
     <h1>Spaceship CRUD Demo (Spring Boot)</h1>
 </header>
 
+<section class="card">
+    <h2>Pilot Undo</h2>
+    <button type="button" class="secondary" onclick="undoPilotChange()">
+        Undo Last Pilot Change
+    </button>
+    <div id="pilotUndoMessage" class="message" role="status"></div>
+</section>
+
 <main>
 
     
@@ -166,7 +174,17 @@
 <script>
     const baseUrl = '/spaceship';
 
-    
+    async function undoPilotChange() {
+        const status = document.getElementById('pilotUndoMessage');
+        try {
+            const response = await fetch('/pilot/undo', { method: 'POST' });
+            status.textContent = response.ok
+                ? await response.text()
+                : 'Undo request failed.';
+        } catch {
+            status.textContent = 'Could not reach the server.';
+        }
+    }
 </script>
 
 </body>
