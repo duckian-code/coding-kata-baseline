@@ -10,6 +10,21 @@ import org.springframework.stereotype.Service;
 public class PilotRestDataArrayList implements PilotDataStrategy {
     private final ArrayList<Pilot> pilots = new ArrayList<>();
 
+    private List<Pilot> prior_list_state = null;
+
+    // would realistically be a part of the PilotDataStrategy interface, but I don't want to update the children
+    // @Override
+    public String restore() {
+        if (prior_list_state != null) {
+            pilots.clear();
+            pilots.addAll(prior_list_state);
+            prior_list_state = null;
+            return "Pilot List Restored";
+        }
+
+        return "Nothing to undo";
+    }
+
     @Override
     public String add(Pilot pilot) {
 //        if (pilots.stream().filter(i -> i.getPilot_id() == pilot.getPilot_id()).findFirst().orElse(null) == null) {
@@ -18,6 +33,9 @@ public class PilotRestDataArrayList implements PilotDataStrategy {
 //            } else {
 //        return "Id Conflict";
 //    }
+
+        prior_list_state = new ArrayList<>(pilots);
+
         PilotIterator iter = new PilotIterator(pilots);
 
         while (iter.hasNext()) {
@@ -55,6 +73,8 @@ public class PilotRestDataArrayList implements PilotDataStrategy {
     public Pilot update(Pilot pilot) {
 //        Pilot temp_pilot = pilots.stream().filter(i -> i.getPilot_id() == pilot.getPilot_id()).findFirst().orElse(null);
 
+        prior_list_state = new ArrayList<>(pilots);
+
         PilotIterator iter = new PilotIterator(pilots);
         Pilot temp_pilot = null;
 
@@ -77,6 +97,8 @@ public class PilotRestDataArrayList implements PilotDataStrategy {
 
     @Override
     public String deleteById(int id) {
+        prior_list_state = new ArrayList<>(pilots);
+
 //        return pilots.removeIf(pilot -> pilot.getPilot_id() == id) ? "Removed" : "Not Found";
         PilotIterator iter = new PilotIterator(pilots);
 

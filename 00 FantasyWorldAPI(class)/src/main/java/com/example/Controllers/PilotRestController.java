@@ -43,6 +43,15 @@ public class PilotRestController {
         }
     }
 
+    @RequestMapping(path = "/undo", method = RequestMethod.POST)
+    public String undo() {
+        // only implementing for ArrayList strategy
+        if (pilotDataStrategy instanceof PilotRestDataArrayList arrayList) {
+            return arrayList.restore();
+        }
+        return "Undo is only available with the ArrayList strategy.";
+    }
+
     @RequestMapping(path = "", method = RequestMethod.POST)
     public String create(@RequestBody Pilot pilot) {
         return pilotDataStrategy.add(pilot);
